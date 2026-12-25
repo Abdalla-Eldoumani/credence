@@ -1,0 +1,55 @@
+.flips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3125rem;
+}
+
+.heads,
+.tails {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-family: var(--question);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.heads {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.tails {
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+button.tails:hover {
+  background: var(--grid);
+}
+
+.edit {
+  margin-top: 0.625rem;
+  font-size: 0.9375rem;
+}
+
+.edit button {
+  min-height: 0;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--guess);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.edit button:hover {
+  color: var(--ink);
+}
