@@ -1,81 +1,19 @@
-/*
-  Design tokens for credence.
-  The named fonts (Fraunces, Inter, IBM Plex Mono) are loaded with next/font in
-  layout.tsx, which binds --font-display / --font-body / --font-mono to the loaded
-  families; the stacks below keep the same system fallbacks.
-*/
-
+/* This looks like a page from an engineering pad. The data is in black ink, the guesses in
+   blue, and the answer in red, the way homework gets marked. */
 :root {
-  /* Color */
-  --bg: #15120e;
-  --surface: #1e1a15;
-  --surface-raised: #262019;
-  --border-subtle: #322a20;
-  --border: #423829;
+  --paper: #f1f5e9;
+  --sheet: #fafcf5;
+  --grid: #cfdfc3;
+  --ink: #1a231c;
+  --soft: #536157;
+  --guess: #2a4cc4;
+  --exact: #c4232c;
 
-  --text: #f2ede4;
-  --text-secondary: #b8ae9e;
-  --text-muted: #897e6b;
+  --question: var(--font-besley), Georgia, serif;
+  --text: var(--font-schibsted), system-ui, sans-serif;
+  --code: var(--font-plex-mono), ui-monospace, monospace;
 
-  --accent: #e3a857;
-  --accent-strong: #f0b968;
-  --accent-muted: rgba(227, 168, 87, 0.16);
-
-  --focus-ring: #e3a857;
-
-  /* Visualization color */
-  --viz-posterior: #e3a857;
-  --viz-posterior-fill: rgba(227, 168, 87, 0.16);
-  --viz-analytic: rgba(242, 237, 228, 0.95);
-  --viz-band: rgba(227, 168, 87, 0.14);
-  --viz-data: #b8ae9e;
-  --viz-grid: #322a20;
-  --viz-axis: #897e6b;
-  --viz-trace: rgba(227, 168, 87, 0.8);
-  --viz-particle: #e3a857;
-
-  /* Typography */
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
-
-  --text-display-xl: clamp(2.5rem, 1.8rem + 3.5vw, 4rem);
-  --text-display-l: clamp(2rem, 1.6rem + 2vw, 3rem);
-  --text-heading: clamp(1.5rem, 1.3rem + 1vw, 2rem);
-  --text-title: 1.25rem;
-  --text-body-l: 1.125rem;
-  --text-body: 1rem;
-  --text-small: 0.875rem;
-  --text-caption: 0.8125rem;
-  --text-axis: 0.6875rem;
-  --text-num: 0.9375rem;
-
-  /* Spacing */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
-  --space-20: 80px;
-  --space-24: 96px;
-
-  /* Radii */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-
-  /* Motion */
-  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-micro: 120ms;
-  --dur-short: 200ms;
-  --dur-medium: 320ms;
-  --dur-long: 600ms;
+  color-scheme: light;
 }
 
 *,
@@ -85,59 +23,80 @@
 }
 
 html {
-  -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+main {
+  flex: 1;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  letter-spacing: -0.01em;
   margin: 0;
+  font-family: var(--question);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
-code,
-kbd,
-samp,
-pre {
-  font-family: var(--font-mono);
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+code {
+  font-family: var(--code);
 }
 
 a {
-  color: var(--accent);
-  text-decoration: none;
+  color: var(--guess);
+  text-underline-offset: 0.15em;
 }
 
 a:hover {
-  color: var(--accent-strong);
-  text-decoration: underline;
+  color: var(--ink);
+}
+
+button {
+  padding: 0.625rem 1.125rem;
+  min-height: 2.75rem;
+  border: 2px solid var(--guess);
+  border-radius: 4px;
+  background: var(--guess);
+  color: var(--sheet);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--ink);
+  background: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
