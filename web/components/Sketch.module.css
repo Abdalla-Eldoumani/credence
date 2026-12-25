@@ -1,0 +1,30 @@
+.sketch {
+  display: block;
+  width: 12.5rem;
+  background: var(--sheet);
+}
+
+.answer,
+.marks,
+.dots {
+  fill: none;
+}
+
+.answer {
+  stroke: var(--exact);
+  stroke-width: 2;
+}
+
+.marks,
+.dots {
+  stroke: var(--ink);
+}
+
+.marks {
+  stroke-width: 1.5;
+}
+
+.dots {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
