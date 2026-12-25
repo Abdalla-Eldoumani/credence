@@ -1,0 +1,9 @@
+.code {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  background: var(--sheet);
+  border: 1px solid var(--grid);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
