@@ -1,86 +1,51 @@
-import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Besley, IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { source } from "@/lib/site";
 import "./globals.css";
+import styles from "./layout.module.css";
 
-// Fraunces is the display serif; it is a variable font, so requesting the wght
-// and opsz axes gives the full weight range plus optical sizing in one face (the
-// design system uses 400 and 600 with optical sizing on). next/font forbids
-// pinning `weight` alongside `axes`, so the weights are selected in CSS instead.
-// Inter is the interface and body sans; IBM Plex Mono is every numeric readout.
-// Each font exposes a CSS variable; the design-system names --font-display /
-// --font-body / --font-mono are bound to them on <html> below so globals.css
-// keeps working while the real fonts replace the system fallbacks.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  axes: ["opsz"],
-  display: "swap",
-  variable: "--font-fraunces",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-  variable: "--font-inter",
-});
-
+const besley = Besley({ subsets: ["latin"], variable: "--font-besley" });
+const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
+  weight: "400",
   variable: "--font-plex-mono",
 });
 
+const description =
+  "A small probabilistic programming language in Haskell, with pages that let you watch it work out an answer.";
+
 export const metadata: Metadata = {
-  title: {
-    default: "credence",
-    template: "%s — credence",
-  },
-  description:
-    "An educational probabilistic programming language in Haskell with a live web visualizer that animates inference converging to the analytic answer.",
-  applicationName: "credence",
-  authors: [{ name: "Abdalla Eldoumani" }],
-  keywords: [
-    "probabilistic programming",
-    "Bayesian inference",
-    "importance sampling",
-    "Metropolis-Hastings",
-    "particle filter",
-    "sequential Monte Carlo",
-    "Haskell",
-    "Next.js",
-    "data visualization",
-  ],
-  openGraph: {
-    title: "credence",
-    description:
-      "Watch a posterior converge live to a model's hidden answer, with the exact analytic curve landing on the approximation.",
-    type: "website",
-    siteName: "credence",
-  },
-  twitter: {
-    card: "summary",
-    title: "credence",
-    description:
-      "Watch a posterior converge live, on inference proven correct against the analytic answer.",
-  },
+  metadataBase: new URL("https://abdalla-eldoumani.github.io"),
+  title: { default: "credence", template: "%s | credence" },
+  description,
+  authors: [{ name: "Abdalla Eldoumani", url: "https://abdallaeldoumani.com" }],
+  openGraph: { title: "credence", description, type: "website", siteName: "credence" },
+  twitter: { card: "summary_large_image" },
 };
+
+export const viewport: Viewport = { themeColor: "#f1f5e9" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${plexMono.variable}`}
-      style={{
-        // Bind the design-system font tokens to the loaded next/font families,
-        // keeping the same fallback stacks declared in globals.css.
-        ["--font-display" as string]: "var(--font-fraunces), Georgia, serif",
-        ["--font-body" as string]: "var(--font-inter), system-ui, sans-serif",
-        ["--font-mono" as string]: "var(--font-plex-mono), monospace",
-      }}
-    >
-      <body>{children}</body>
+    <html lang="en" className={`${besley.variable} ${schibsted.variable} ${plexMono.variable}`}>
+      <body>
+        <header className={styles.header}>
+          <Link href="/" className={styles.name}>
+            credence
+          </Link>
+          <a href={source}>Source</a>
+        </header>
+        {children}
+        <footer className={styles.footer}>
+          <p>
+            Made by <a href="https://abdallaeldoumani.com">Abdalla Eldoumani</a>
+          </p>
+          <a href={source}>Source</a>
+        </footer>
+      </body>
     </html>
   );
 }
