@@ -1,0 +1,51 @@
+.lines {
+  display: block;
+  width: 100%;
+  background: var(--sheet);
+}
+
+.grid {
+  fill: none;
+  stroke: var(--grid);
+}
+
+.axes {
+  fill: none;
+  stroke: var(--soft);
+}
+
+.guess {
+  stroke: var(--guess);
+  stroke-width: 2;
+  opacity: 0.1;
+}
+
+.exact {
+  stroke: var(--exact);
+  stroke-width: 3;
+}
+
+.point {
+  fill: var(--ink);
+  stroke: var(--sheet);
+  stroke-width: 2;
+}
+
+.reach {
+  fill: transparent;
+}
+
+.handle {
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle:focus-visible .reach {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
