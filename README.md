@@ -1,92 +1,89 @@
 # credence
 
-A small probabilistic programming language embedded in Haskell, with a live
-visualizer that animates inference as it runs. You write a short generative model,
-give it data, and watch the posterior converge to the hidden answer: a coin's
-bias emerging from a run of flips, a band of plausible regression lines collapsing
-onto noisy points, a cloud of guesses tightening around a hidden location. Where a
-model has an exact answer, the visualizer draws it on top of the approximation so
-you can see the sampler land on the truth.
+A small probabilistic programming language inside Haskell, for anyone who's curious how one works. You write down how your data could have come about, hand it the data, and it works backwards to the part you couldn't see.
 
-## What it is
+![Blue dots piled up under a red curve that peaks at 0.6. Its answer is 0.599 and the exact answer is 0.600.](docs/coin.png)
 
-A model in credence is a monadic computation over two primitives: draw from a
-distribution, and observe data by weighting the execution by its likelihood. The
-same model runs under several inference backends, because each backend is just an
-interpreter of the model:
+This coin landed heads 7 times in 11 flips. The dots are guesses at how often it really lands heads. You can [watch them pile up in your browser](https://abdalla-eldoumani.github.io/credence/), along with five other questions.
 
-- Importance sampling, the simplest method and the first to ship.
-- Trace-based Metropolis-Hastings, which gives each random choice a stable
-  identity so a proposal can perturb one and recompute the rest.
-- A sequential Monte Carlo particle filter, for streaming and time-series demos.
+## Is it right?
 
-The engine works in log-space throughout, carries a seedable random generator, and
-streams samples and running summaries to the web front end as it converges.
+A wrong sampler still draws a nice picture, so looking at one doesn't tell you much. This compares the answers with ones that came from somewhere else. Some are formulas, some add up every possible case, and three are out of a paper, a tutorial and a textbook.
+
+    cabal run exact
+
+It prints the exact answer next to what each method got, and fails if one of them is off.
+
+```
+What the web pages draw           exact             importance        metropolis
+  coin: chance of heads           0.600 +- 0.122    0.604 +- 0.125    0.599 +- 0.123
+  hidden position                 2.990 +- 0.288    2.987 +- 0.286    3.005 +- 0.287
+  groups: first middle           -5.994 +- 0.313   -5.930 +- 0.341   -5.986 +- 0.319
+  groups: second                  0.000 +- 0.313   -0.002 +- 0.296   -0.003 +- 0.310
+  groups: third                   4.995 +- 0.313    5.045 +- 0.314    4.976 +- 0.313
+  line: slope                     1.603 +- 0.095    1.600 +- 0.098    1.610 +- 0.093
+The moving target                 exact             particle filter
+  after 10 readings               3.812 +- 0.668    3.861 +- 0.693
+  after 20 readings               1.225 +- 0.668    1.325 +- 0.586
+  after 30 readings              -3.675 +- 0.668   -3.590 +- 0.690
+  after 40 readings               4.129 +- 0.668    4.211 +- 0.710
+Other small models                exact             importance        metropolis
+  was the cab blue?               0.414 +- 0.493    0.413 +- 0.492    0.411 +- 0.492
+  did it rain?                    0.708 +- 0.455    0.706 +- 0.456    0.702 +- 0.457
+  rain on the second day?         0.883 +- 0.321    0.883 +- 0.321    0.884 +- 0.320
+  prize behind the other door?    0.667 +- 0.471    0.666 +- 0.472    0.665 +- 0.472
+  how many tanks?                88.959 +- 45.592  89.108 +- 45.670  88.593 +- 44.857
+  buses an hour                   4.000 +- 0.853    4.004 +- 0.853    3.998 +- 0.853
+  slope, with an intercept        2.012 +- 0.316    2.007 +- 0.313    2.016 +- 0.311
+  two groups: lower middle       -1.104 +- 0.930   -1.120 +- 0.934   -1.086 +- 0.948
+  which die roll?                 4.812 +- 1.014    4.811 +- 1.009
+Every estimate is within 0.3 standard deviations.
+```
+
+It uses the same random numbers every time, so you should see the same table. The die roll has no Metropolis answer because that model flips a different number of coins each time, and Metropolis here only works when a model makes the same choices on every run.
+
+`cabal test` runs this and the unit tests. Those check the particle filter against a Kalman filter at every step, and most of them say which mistake they'd catch.
+
+## How it works
+
+A model is an ordinary Haskell program that can do two more things. `sample` draws from a distribution, and `observe` says how likely the data is if things are that way. This is the one for the coin.
+
+```haskell
+coinModel a b flips = do
+    theta <- sample (betaDist a b)
+    mapM_ (observe . logDensityDist (bernoulliDist theta)) flips
+    pure theta
+```
+
+Nothing in it says how to find `theta`. That's up to whatever runs it, and there are two of those.
+
+Importance sampling runs the model forward thousands of times and weighs each run by how well it explained the data. It works on any model, but with more than a couple of unknowns hardly any of the runs are close enough to count.
+
+Metropolis-Hastings keeps one run, redraws one of its random choices, and decides whether to move there. It copes better with several unknowns.
+
+There's also a particle filter for things that move, like the target on the fifth page. All three are in [src/Credence/Inference](src/Credence/Inference).
 
 ## What it is not
 
-It is not a competitor to Stan, PyMC, Gen, or Turing. It does not do gradient-based
-inference (no HMC or NUTS) and does not do variational inference. It is a
-from-scratch, educational language whose point is to show inference happening and
-to prove, against exact answers, that the approximation is right. The docs teach
-the Bayesian machinery rather than assume it, including where the approximations
-break down.
+It is not a competitor to Stan, PyMC, Gen, or Turing. It does not do gradient-based inference (no HMC or NUTS) and does not do variational inference. It is a from-scratch, educational language whose point is to show inference happening and to prove, against exact answers, that the approximation is right.
 
-## Demos
+## Run it yourself
 
-- Coin bias: drag in a sequence of flips and watch the Beta posterior animate, with
-  the exact conjugate answer overlaid.
-- Bayesian linear regression: a scatter of noisy points and a band of plausible
-  lines collapsing onto the trend, with the uncertainty shaded.
-- Localization: noisy bearings to a hidden source and a posterior cloud
-  concentrating on the spot.
-- A method-race view comparing the inference backends on one problem, and a
-  particle-filter tracking demo as the showpiece.
+You need GHC 9.6.7 and cabal, and [ghcup](https://www.haskell.org/ghcup/) installs both. On Windows, use WSL. The first build also builds the libraries it needs, which takes a while.
 
-## Setup
+    cabal update
+    cabal run credence -- --flips HHTHT
 
-The engine runs on GHC 9.6.7 with cabal 3.14.2.0, both installed through ghcup.
-On Windows, run it inside WSL (Ubuntu); for fast file watching keep the repo on
-the Linux filesystem under `~/projects` rather than under `/mnt/c`.
+That's the coin with your own flips. To change the flips and the points on the pages, start the engine and leave it running.
 
-    # from the repo root
-    cabal build all
-    cabal freeze        # once, to lock the resolved plan
-    cabal test
-    cabal run credence-server   # serves on 127.0.0.1:3001
+    cabal run credence-server
 
-The front end runs on Node 24. Under WSL, localhost forwards to Windows, so the
-dev server is reachable from a host browser.
+Then start the pages in another terminal, with Node 24, and open http://localhost:3000.
 
     cd web
     npm ci
-    npm run dev         # http://localhost:3000
-
-## Tests
-
-Correctness here cannot be eyeballed, because a wrong sampler produces a
-plausible-looking posterior. The suite checks the approximate posterior against
-closed-form answers (Beta-Bernoulli, Normal-Normal) within documented tolerances,
-under fixed seeds, and runs on Linux in CI.
-
-    cabal test
-
-## Documentation
-
-The `docs/` directory explains how the system works and why it is built the way it
-is.
-
-- [docs/README.md](docs/README.md) - overview and index.
-- [docs/architecture.md](docs/architecture.md) - the model monad, the interpreter
-  design, the distribution library, the trace, the streaming boundary, and the
-  front end.
-- [docs/inference.md](docs/inference.md) - how each inference method works and the
-  correctness discipline that proves it against exact answers.
-- [docs/development.md](docs/development.md) - setup, build and test commands, and
-  the formatters.
-- [docs/security.md](docs/security.md) - the local-demo security posture.
-- [docs/demos.md](docs/demos.md) - the six gallery demos and what each shows.
+    npm run dev
 
 ## License
 
-MIT. See LICENSE.
+MIT
