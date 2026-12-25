@@ -1,0 +1,20 @@
+.walk {
+  display: block;
+  width: 100%;
+  background: var(--sheet);
+}
+
+.guesses,
+.exact {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.guesses {
+  stroke: var(--guess);
+}
+
+.exact {
+  stroke: var(--exact);
+}
