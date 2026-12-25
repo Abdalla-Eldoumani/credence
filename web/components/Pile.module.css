@@ -1,0 +1,93 @@
+.pile svg {
+  display: block;
+  width: 100%;
+  background: var(--sheet);
+  border-bottom: 2px solid var(--ink);
+}
+
+.fine,
+.coarse {
+  fill: none;
+  stroke: var(--grid);
+}
+
+.fine {
+  opacity: 0.45;
+}
+
+.coarse {
+  stroke-width: 1.5;
+}
+
+.dot {
+  fill: var(--guess);
+  animation: drop 260ms ease-in;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+}
+
+.halo,
+.exact {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.halo {
+  stroke: var(--sheet);
+  stroke-width: 6;
+}
+
+.exact {
+  stroke: var(--exact);
+  stroke-width: 3;
+}
+
+.axis {
+  position: relative;
+  height: 2.25rem;
+  font-size: 0.9375rem;
+}
+
+.axis span {
+  position: absolute;
+  top: 0.5rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* A phone only has room for every other name. */
+@media (max-width: 40rem) {
+  .axis span:nth-of-type(even) {
+    display: none;
+  }
+}
+
+/* The first and last names would hang over the edge if they were centred. */
+.axis span:first-of-type {
+  transform: none;
+}
+
+.axis span:last-of-type {
+  transform: translateX(-100%);
+}
+
+.axis i {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 0.625rem;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+.caption {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  text-align: center;
+}
