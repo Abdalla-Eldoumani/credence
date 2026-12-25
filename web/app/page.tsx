@@ -1,77 +1,46 @@
 import Link from "next/link";
+import { Code } from "@/components/Code";
+import { Sketch } from "@/components/Sketch";
+import { definition } from "@/lib/definition";
+import { type DemoName, demos, runItYourself } from "@/lib/site";
+import { Coin } from "./[demo]/Coin";
 import styles from "./page.module.css";
 
-type Demo = {
-  href: string;
-  title: string;
-  description: string;
-  method: string;
-};
-
-const demos: Demo[] = [
-  {
-    href: "/coin",
-    title: "Coin",
-    description:
-      "Infer a coin's bias from a run of flips. The Beta posterior animates as samples stream, with the exact analytic curve landing on top.",
-    method: "beta-bernoulli",
-  },
-  {
-    href: "/regression",
-    title: "Regression",
-    description:
-      "Fit a line to noisy points you can drag. A band of plausible lines collapses onto the trend as the posterior converges.",
-    method: "normal-normal",
-  },
-  {
-    href: "/localization",
-    title: "Localization",
-    description:
-      "Locate a hidden source from noisy sensor reads. A posterior cloud of plausible positions concentrates on the true source as the reads accumulate.",
-    method: "noisy sensors",
-  },
-  {
-    href: "/race",
-    title: "Method race",
-    description:
-      "Watch importance sampling and Metropolis-Hastings concentrate on one hidden source from the same data, side by side, each cloud converging at once.",
-    method: "importance vs metropolis",
-  },
-  {
-    href: "/tracking",
-    title: "Tracking",
-    description:
-      "Track a moving target from noisy reads with a particle filter. A weighted cloud of plausible positions follows the hidden target over time as the estimate locks on.",
-    method: "particle filter",
-  },
-  {
-    href: "/mixture",
-    title: "Mixture",
-    description:
-      "Cluster synthetic data with a Gaussian mixture. The posterior over the cluster means concentrates onto the planted clusters as the run converges.",
-    method: "gaussian mixture",
-  },
-];
+const others = (Object.keys(demos) as DemoName[]).filter((name) => name !== "coin");
 
 export default function Home() {
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>credence</h1>
-        <p className={styles.lede}>
-          A probabilistic programming language with a live inference visualizer. Pick a model and
-          watch the posterior converge as the exact answer settles on the approximation.
-        </p>
-      </header>
-      <section className={styles.grid}>
-        {demos.map((demo) => (
-          <Link key={demo.href} href={demo.href} className={styles.card}>
-            <h2 className={styles.cardTitle}>{demo.title}</h2>
-            <p className={styles.cardDescription}>{demo.description}</p>
-            <span className={styles.cardMeta}>{demo.method}</span>
-          </Link>
-        ))}
+    <Coin brief>
+      <section className={styles.what}>
+        <div>
+          <h2>You can ask it other questions</h2>
+          <p>
+            credence is a small language inside Haskell. You write down how your data could have
+            come about, hand it the data, and it works backwards to the part you couldn't see.
+          </p>
+          <p>
+            This is the whole model for the coin. <code>sample</code> makes up a coin,{" "}
+            <code>observe</code> scores it against every flip, and the last line says what you want
+            to know. Nothing in it says how to find the answer.
+          </p>
+          <p>
+            <Link href="/coin/">Change how it guesses</Link>, or{" "}
+            <a href={runItYourself}>run it yourself</a> and change the flips.
+          </p>
+        </div>
+        <Code>{definition("Model.hs", "coinModel")}</Code>
       </section>
-    </main>
+      <section className={styles.others}>
+        <h2>Five more questions</h2>
+        <ul>
+          {others.map((demo) => (
+            <li key={demo}>
+              <Sketch demo={demo} />
+              <Link href={`/${demo}/`}>{demos[demo].question}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Coin>
   );
 }
