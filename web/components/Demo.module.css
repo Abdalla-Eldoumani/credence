@@ -1,0 +1,150 @@
+.demo {
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 4vw, 4rem) 4rem;
+}
+
+.demo h1 {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.625rem);
+}
+
+.demo > * {
+  min-width: 0;
+}
+
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+  max-width: 38rem;
+}
+
+.below {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.below h2 {
+  font-size: 1.625rem;
+}
+
+.below section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Side by side once there's room. The question sits on top of the words, so the picture
+   takes both rows. */
+@media (min-width: 60rem) {
+  .demo {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 4rem;
+    padding-top: 2rem;
+  }
+
+  .picture {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .below {
+    grid-column: 1 / -1;
+  }
+}
+
+.key {
+  margin: 0 0 0.75rem;
+}
+
+.guess {
+  color: var(--guess);
+}
+
+.answer {
+  color: var(--exact);
+}
+
+.key .guess,
+.key .answer {
+  font-weight: 600;
+}
+
+.methods {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.methods legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.methods label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-right: 1.5rem;
+  cursor: pointer;
+}
+
+.methods input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--guess);
+}
+
+.methods p {
+  color: var(--soft);
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 1.25rem 0 0;
+}
+
+.numbers dt {
+  font-size: 0.9375rem;
+}
+
+.numbers dd {
+  margin: 0;
+  font-family: var(--question);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.numbers small {
+  display: block;
+  font-family: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.again {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.again p {
+  flex: 1 1 14rem;
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+
+.again p[role="alert"] {
+  flex-basis: 100%;
+  color: var(--exact);
+}
